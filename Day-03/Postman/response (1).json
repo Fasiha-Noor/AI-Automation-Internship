@@ -1,0 +1,10 @@
+{
+  "name": "Fasiha Noor",
+  "username": "fasiha",
+  "email": "fasiha@example.com",
+  "phone": "03001234567",
+  "company": {
+    "name": "AI Automation Internship"
+  },
+  "id": 11
+}
