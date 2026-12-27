@@ -1,0 +1,128 @@
+{
+  "name": "Client Onboarding Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "4425897a-bf47-80b7-a732-000b9c59be49",
+          "mode": "list",
+          "cachedResultName": "4425897a-bf47-80b7-a732-000b9c59be49",
+          "cachedResultUrl": "https://app.notion.com/p/4425897abf47807cb738e639bbeedcba"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d4688e4c-46b9-4bec-be89-38004bc5776c",
+      "name": "Notion Trigger",
+      "retryOnFail": true,
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "XNWgieRV0ycjiURa",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "channel",
+        "channelId": "={{ 'client-' + $json[\"Client Name \"].toLowerCase().trim().replace(/\\s+/g, '-') + '-2026' }}"
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "734d7980-57c2-481d-b1f0-4020452c1385",
+      "name": "Create a channel",
+      "webhookId": "d0c271c2-0e3e-4a28-bed1-dc44fda63356",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D0AGVSK28",
+          "mode": "list",
+          "cachedResultName": "client-updates"
+        },
+        "text": "=🎉 New Client Onboarded!\n\nClient Name: {{ $('Notion Trigger').item.json['Client Name '] }}\nEmail: {{ $('Notion Trigger').item.json.Email }}\nCompany: {{ $('Notion Trigger').item.json.Company }}\nService: {{ $('Notion Trigger').item.json.Service }}\nStatus: {{ $('Notion Trigger').item.json.Status }}\n\nA dedicated Slack channel has been created.\nWelcome to our new client!",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f5fa11c4-bfc0-4426-a764-78c698fa9fc7",
+      "name": "Send a message",
+      "webhookId": "8d9a062e-f316-4d25-9891-a40c553f7236",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Notion Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a channel": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0fe58e42-e18a-4ec8-b647-c628a319f9ce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27a64e20c2fc62458982ec807d929bf06aa4bd8f72e905c264e9b0fa6b72d247"
+  },
+  "nodeGroups": [],
+  "id": "Li3zLfyuOmHTagXZ",
+  "tags": []
+}
