@@ -1,0 +1,94 @@
+{
+  "name": "Notion Task Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "4425897a-bf47-80ba-b354-000b2e8b9481",
+          "mode": "list",
+          "cachedResultName": "4425897a-bf47-80ba-b354-000b2e8b9481",
+          "cachedResultUrl": "https://app.notion.com/p/4425897abf47808cbf92f166c22340ec"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "08af6592-567b-4396-b799-de370b0b7706",
+      "name": "Notion Trigger",
+      "retryOnFail": true,
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "XNWgieRV0ycjiURa",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D08NAETU1",
+          "mode": "list",
+          "cachedResultName": "n8n-alerts"
+        },
+        "text": "= New Task Created!\n\nTask Name: {{ $json.Name }}\nStatus: {{ $json.Status }}\n\nA new task has been added to Notion Task Management.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "78f92ce3-5b9c-4d70-8f05-418d34bdaa69",
+      "name": "Send a message",
+      "webhookId": "a5adcfff-5338-472b-9ac9-d2900074a54b",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Notion Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4f24b079-7e18-4a47-ab22-f42eafd6f607",
+  "meta": {
+    "instanceId": "27a64e20c2fc62458982ec807d929bf06aa4bd8f72e905c264e9b0fa6b72d247"
+  },
+  "nodeGroups": [],
+  "id": "KFOGdWav7h7JoMFQ",
+  "tags": []
+}
