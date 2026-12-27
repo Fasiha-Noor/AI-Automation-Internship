@@ -1,0 +1,158 @@
+{
+  "name": "Student Registration Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1bOHn_BCPE1fVnCASDmHIOwK0n-DgHe3Fh2JwggQDA28",
+          "mode": "list",
+          "cachedResultName": "Student Registration Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bOHn_BCPE1fVnCASDmHIOwK0n-DgHe3Fh2JwggQDA28/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1873501809,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bOHn_BCPE1fVnCASDmHIOwK0n-DgHe3Fh2JwggQDA28/edit#gid=1873501809"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5d8a30b-5adb-4a3f-abb1-5b2cd400d3b2",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "KtUWHsYVeDcRXJ3R",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D06GZ7VL2",
+          "mode": "list",
+          "cachedResultName": "all-slack-for-notification"
+        },
+        "text": "= *New Student Registration*\n\nName: {{ $json['  Name  '] }}\nEmail:{{ $json['  Email  '] }}\nCourse: {{ $json['  Course  '] }}\nStatus: {{ $json['  Status  '] }}\n\nA new student has registered successfully!",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d9d99878-48aa-4256-9fe2-a358a04c8e5d",
+      "name": "Send a message",
+      "webhookId": "d050281c-cfe6-46fb-bd20-70312ee5031c",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "lpi1DldSW2byrhHW",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "4425897a-bf47-80ba-b354-000b2e8b9481",
+          "mode": "list",
+          "cachedResultName": "4425897a-bf47-80ba-b354-000b2e8b9481",
+          "cachedResultUrl": "https://app.notion.com/p/4425897abf47808cbf92f166c22340ec"
+        },
+        "title": "={{ $('Google Sheets Trigger').item.json['  Name  '] }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|select",
+              "selectValue": "={{ $('Google Sheets Trigger').item.json['  Email  '] }}"
+            },
+            {
+              "key": "course|select",
+              "selectValue": "={{ $('Google Sheets Trigger').item.json['  Course  '] }}"
+            },
+            {
+              "key": "Status|select",
+              "selectValue": "={{ $('Google Sheets Trigger').item.json['  Status  '] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1248428c-fe6f-4d69-8669-32dbe5298a97",
+      "name": "Create a database page",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "PNtVa1k5dZhMCQYr",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "28e87a03-97b4-4852-8215-9434a6d2378d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e2fe297c50422cc25ad10a75d5fb9a6a87e5d91203c6e5f7e51c2f5ac928a19e"
+  },
+  "nodeGroups": [],
+  "id": "9UtiLEDNOQ64F5Ph",
+  "tags": []
+}
