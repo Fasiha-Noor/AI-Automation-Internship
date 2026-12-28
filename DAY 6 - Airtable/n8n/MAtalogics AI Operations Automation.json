@@ -1,0 +1,825 @@
+{
+  "name": "MAtalogics AI Operations Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D08NAETU1",
+          "mode": "list",
+          "cachedResultName": "n8n-alerts"
+        },
+        "text": "= *NEW LEAD ALERT – MATalogics*\n\nA new lead has been created!\nLead Name: {{ $json.fields[\"Lead Name\"] }}\nContact Number: {{ $json.fields[\"Contact Number\"] }}\nInterested Service: {{ $json.fields[\"Interested Service\"] }}\nSource: {{ $json.fields[\"Source\"] }}\nCreated Time: {{ $json.fields[\"Created Time\"] }}\n\nPlease follow up with this lead.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "28e1ef0c-1617-420b-a6b4-fcc07b3deded",
+      "name": "Send a message",
+      "webhookId": "7e11229a-ddf7-413a-8888-aa5c4e1ef7f8",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableOAuth2Api",
+        "baseId": {
+          "__rl": true,
+          "value": "apprrjoRX5igbl1LA",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblC0RdWPNRn4xWVw",
+          "mode": "id"
+        },
+        "triggerField": "Created Time",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "04a88993-2395-4404-ae7c-dd9241cc9f43",
+      "name": "Lead Management",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableOAuth2Api",
+        "baseId": {
+          "__rl": true,
+          "value": "apprrjoRX5igbl1LA",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblons9mz3XfjdsDL",
+          "mode": "id"
+        },
+        "triggerField": "Created Time",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        160
+      ],
+      "id": "99912030-2691-4eeb-9dcc-4573a588616c",
+      "name": "Client Onboarding",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn items.map(item => {\n  const clientId = `CL-${Date.now()}`;\n\n  return {\n    json: {\n      ...item.json,\n      fields: {\n        ...item.json.fields,\n        \"Client ID\": clientId\n      }\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        160
+      ],
+      "id": "aad2f8b7-a029-4265-9433-da6ff9c5c12d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "apprrjoRX5igbl1LA",
+          "mode": "list",
+          "cachedResultName": "MATalogics AI Operations Base",
+          "cachedResultUrl": "https://airtable.com/apprrjoRX5igbl1LA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblons9mz3XfjdsDL",
+          "mode": "list",
+          "cachedResultName": "Clients",
+          "cachedResultUrl": "https://airtable.com/apprrjoRX5igbl1LA/tblons9mz3XfjdsDL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Client ID": "={{ $json.fields[\"Client ID\"] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Client ID",
+              "displayName": "Client ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Active",
+                  "value": "Active"
+                },
+                {
+                  "name": "Prospect",
+                  "value": "Prospect"
+                },
+                {
+                  "name": "On Hold",
+                  "value": "On Hold"
+                },
+                {
+                  "name": "Inactive",
+                  "value": "Inactive"
+                },
+                {
+                  "name": "Pending",
+                  "value": "Pending"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created Time",
+              "displayName": "Created Time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        160
+      ],
+      "id": "ae0e3dec-3f8b-41db-af08-f789a631970c",
+      "name": "Update record",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D0AGVSK28",
+          "mode": "list",
+          "cachedResultName": "client-updates"
+        },
+        "text": "=\nNEW CLIENT ONBOARDED – MATalogics\n\nA new client has been successfully onboarded!\n\nClient Name: {{ $json.fields[\"Name\"] }}\nCompany: {{ $json.fields[\"Company\"] }}\nEmail: {{ $json.fields[\"Email\"] }}\nClient ID: {{ $json.fields[\"Client ID\"] }}\nStatus: {{ $json.fields[\"Status\"] }}\n\nClient ID has been automatically generated and saved in Airtable.\n\nAutomated with n8n.\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        656,
+        160
+      ],
+      "id": "863a2cc4-7ba6-4f0e-9a02-cb4644b3c7f5",
+      "name": "Send a message1",
+      "webhookId": "81ecd102-ff94-437c-80e4-ac92fad9125c",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableOAuth2Api",
+        "baseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "apprrjoRX5igbl1LA"
+        },
+        "tableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbluiytQbtxxseEWt"
+        },
+        "triggerField": "Last modified",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "id": "7fe7dbf0-f7b8-4f0b-a3b5-f78fbf257b5a",
+      "name": "Project Tracking",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hassan378499@gmail.com",
+        "subject": "New Project Update – MATalogics",
+        "message": "=<h2>New Project Notification</h2>  <p>Hello,</p>  <p>A new project has been added to MATalogics AI Operations Base.</p>  <p><b>Project Name:</b> {{ $json.fields[\"Project Name\"] }}</p>  <p><b>Assigned To:</b> {{ $json.fields[\"Assigned To\"] }}</p>  <p><b>Status:</b> {{ $json.fields[\"Status\"] }}</p>  <p><b>Deadline:</b> {{ $json.fields[\"Deadline\"] }}</p>  <p>Please review the project details and take necessary action.</p>  <p>Regards,<br> MATalogics Automation System</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        320
+      ],
+      "id": "b85e70e2-98bb-4b53-acbd-2e145f7e0242",
+      "name": "Send a message2",
+      "webhookId": "cb7e0a7f-07dd-4a0e-a166-40425db7e1f5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BAV37xzMzW546upG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableOAuth2Api",
+        "baseId": {
+          "__rl": true,
+          "value": "apprrjoRX5igbl1LA",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblg3NFrICPn04vMV",
+          "mode": "id"
+        },
+        "triggerField": "Last Updated",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        480
+      ],
+      "id": "19b6e245-6aaf-49a8-942e-2a0d047edc7c",
+      "name": "AI Agent Monitoring",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D08NAETU1",
+          "mode": "list",
+          "cachedResultName": "n8n-alerts"
+        },
+        "text": "= AI AGENT MONITORING ALERT – MATalogics \nA new AI Agent has been added or registered! \nAgent Name: {{ $json.fields[\"Agent Name\"] }}  \nType: {{ $json.fields[\"Type\"] }} \nDeployment Status: {{ $json.fields[\"Deployment Status\"] }} \nLast Updated: {{ $json.fields[\"Last Updated\"] }}  \nPlease review the agent status.  Automated with n8n.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        480
+      ],
+      "id": "0e8c1bfa-c50f-4400-a1d0-0b742af4e4b1",
+      "name": "Send a message3",
+      "webhookId": "80f97017-9689-4d56-8571-3b688d7b9a10",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableOAuth2Api",
+        "baseId": {
+          "__rl": true,
+          "value": "apprrjoRX5igbl1LA",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblpzvY24OnX2wI0B",
+          "mode": "id"
+        },
+        "triggerField": "Last modified",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        640
+      ],
+      "id": "386f6a4c-483d-4a3b-b89f-bf5869981f32",
+      "name": "Internship Tracker",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "60409036-c6a2-42d9-99c6-0ceb25ffb9e8",
+              "leftValue": "={{ Number($json.fields[\"Performance Score\"]) }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        640
+      ],
+      "id": "58b1f5f6-71ce-4cba-9d4d-c2aab894cac5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const score = Number(item.json.fields[\"Performance Score\"]);\n\n  let performanceStatus;\n\n  if (score >= 90) {\n    performanceStatus = \"Excellent\";\n  } else if (score >= 80) {\n    performanceStatus = \"Good\";\n  } else {\n    performanceStatus = \"Needs Improvement\";\n  }\n\n  return {\n    json: {\n      ...item.json,\n      fields: {\n        ...item.json.fields,\n        \"Performance Status\": performanceStatus\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        624
+      ],
+      "id": "d343adef-39d2-494e-9070-983270c16f88",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "apprrjoRX5igbl1LA",
+          "mode": "list",
+          "cachedResultName": "MATalogics AI Operations Base",
+          "cachedResultUrl": "https://airtable.com/apprrjoRX5igbl1LA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblpzvY24OnX2wI0B",
+          "mode": "list",
+          "cachedResultName": "Interns",
+          "cachedResultUrl": "https://airtable.com/apprrjoRX5igbl1LA/tblpzvY24OnX2wI0B"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Intern Name": "={{ $json.fields['Intern Name'] }}",
+            "Department": "Data Science",
+            "Task Count": "={{ $('Internship Tracker').item.json.fields['Task Count'] }}",
+            "Performance Score": "={{ $('Internship Tracker').item.json.fields['Performance Score'] }}",
+            "Performance Status": "={{ $json.fields[\"Performance Status\"] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Intern Name",
+              "displayName": "Intern Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "AI Development",
+                  "value": "AI Development"
+                },
+                {
+                  "name": "Automation",
+                  "value": "Automation"
+                },
+                {
+                  "name": "Marketing",
+                  "value": "Marketing"
+                },
+                {
+                  "name": "Sales",
+                  "value": "Sales"
+                },
+                {
+                  "name": "Operations",
+                  "value": "Operations"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "Data Science",
+                  "value": "Data Science"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Task Count",
+              "displayName": "Task Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Performance Score",
+              "displayName": "Performance Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Create Time",
+              "displayName": "Create Time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Performance Status",
+              "displayName": "Performance Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        624
+      ],
+      "id": "a7fe80f5-784c-4e3c-8158-746db928967d",
+      "name": "Update record1",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D1178SHCG",
+          "mode": "list",
+          "cachedResultName": "internship"
+        },
+        "text": "= INTERN PERFORMANCE ALERT \nIntern Name: {{ $json.fields[\"Intern Name\"] }} \nDepartment: {{ $json.fields[\"Department\"] }}\nPerformance Score: {{ $json.fields[\"Performance Score\"] }} Performance Status: {{ $json.fields[\"Performance Status\"] }}  \nGreat work! Keep it up!",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        816,
+        624
+      ],
+      "id": "cd5e6611-3863-4c56-a3e0-097d35b9ac41",
+      "name": "Send a message4",
+      "webhookId": "cef7e943-15bc-4f66-b640-ed93816baacc",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lead Management": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Onboarding": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Tracking": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Monitoring": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internship Tracker": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Update record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record1": {
+      "main": [
+        [
+          {
+            "node": "Send a message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fd6f2e14-3021-42b1-b29a-6f7f724860b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27a64e20c2fc62458982ec807d929bf06aa4bd8f72e905c264e9b0fa6b72d247"
+  },
+  "nodeGroups": [],
+  "id": "ASjXushy6jL8PL7R",
+  "tags": []
+}
