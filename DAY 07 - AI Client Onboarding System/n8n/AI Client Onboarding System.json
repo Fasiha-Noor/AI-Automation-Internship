@@ -1,0 +1,449 @@
+{
+  "name": "AI Client Onboarding System",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "2bc5ad9a-4c4f-478f-bf86-750b0ea520bb",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "JMpwcWwrRiUF1CBu",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "client-onboarding",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8bea6c8a-508e-4eb5-8e8c-1f5805f04316",
+      "name": "Receive Client Details",
+      "webhookId": "e281b2e4-a6b2-4dfd-bb07-97550e7a5f84"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Client Onboarding Classification Assistant.\n\nAnalyze the following client information:\n\nClient Name: {{ $json.body.client_name }}\nCompany Name: {{ $json.body.company_name }}\nEmail: {{ $json.body.email }}\nService Required: {{ $json.body.service_required }}\nProject Description: {{ $json.body.project_description }}\nBudget: {{ $json.body.budget }} PKR\n\nYour tasks:\n\n1. Identify the appropriate service category.\n2. Classify the lead priority:\n   - Budget >= 500000: HIGH\n   - Budget between 200000 and 499999: MEDIUM\n   - Budget below 200000: LOW\n3. Generate a short and professional project summary.\n4. Recommend the next action for the company.\n\nReturn ONLY valid JSON in this exact structure:\n\n{\n  \"service_category\": \"Category name\",\n  \"priority\": \"HIGH\",\n  \"summary\": \"Short project summary\",\n  \"next_action\": \"Recommended next action\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5312532f-31bc-4e92-9e14-d31380d6ab27",
+      "name": "AI Client Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst aiText = $input.first().json.text;\n\n// Convert AI response string into JSON\nconst aiResult = JSON.parse(aiText);\n\n// Get original client information\nconst client = $('Receive Client Details').first().json.body;\n\n// Combine client data with AI results\nreturn [\n  {\n    json: {\n      client_name: client.client_name,\n      company_name: client.company_name,\n      email: client.email,\n      service_required: client.service_required,\n      project_description: client.project_description,\n      budget: Number(client.budget),\n      service_category: aiResult.service_category,\n      priority: aiResult.priority,\n      summary: aiResult.summary,\n      next_action: aiResult.next_action,\n      status: \"New\",\n      created_at: new Date().toISOString()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "8dbf477a-2fbd-48c0-9fee-5722b84be9a1",
+      "name": "Process Client Data"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appFWuwgwzi2I2dAy",
+          "mode": "list",
+          "cachedResultName": "AI Client Onboarding System",
+          "cachedResultUrl": "https://airtable.com/appFWuwgwzi2I2dAy"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUdvD1jAvV8zRyU",
+          "mode": "list",
+          "cachedResultName": "Client Onboarding",
+          "cachedResultUrl": "https://airtable.com/appFWuwgwzi2I2dAy/tblUdvD1jAvV8zRyU"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Client Name": "={{ $json.client_name }}",
+            "Company": "={{ $json.company_name }}",
+            "Email": "={{ $json.email }}",
+            "Service": "={{ $json.service_required }}",
+            "Description": "={{ $json.project_description }}",
+            "Budget": "={{ $json.budget }}",
+            "Priority": "={{ $json.priority }}",
+            "Summary": "={{ $json.summary }}",
+            "Status": "={{ $json.status }}",
+            "Category": "={{ $json.service_category }}",
+            "Created At": "={{ $json.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Client Name",
+              "displayName": "Client Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "HIGH",
+                  "value": "HIGH"
+                },
+                {
+                  "name": "MEDIUM",
+                  "value": "MEDIUM"
+                },
+                {
+                  "name": "LOW",
+                  "value": "LOW"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Completed",
+                  "value": "Completed"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "6dd81edd-99bd-4874-a589-780fb0d310cd",
+      "name": "Save Client to Airtable",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "fACSpRqcjgaO1GTU",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "4455897a-bf47-809a-9847-000b221f173d",
+          "__regex": "^([0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12})"
+        },
+        "title": "={{ $('Process Client Data').first().json.client_name }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Budget|number",
+              "numberValue": "={{ $json.fields.Budget }}"
+            },
+            {
+              "key": "Client Name|title",
+              "title": "={{ $json.fields['Client Name'] }}"
+            },
+            {
+              "key": "Company|rich_text",
+              "textContent": "={{ $json.fields.Company }}"
+            },
+            {
+              "key": "Next Action|rich_text",
+              "textContent": "={{ $('Process Client Data').first().json.next_action }}"
+            },
+            {
+              "key": "Priority|select",
+              "selectValue": "={{ $json.fields[\"Priority\"] }}"
+            },
+            {
+              "key": "Service|rich_text",
+              "textContent": "={{ $json.fields.Service }}"
+            },
+            {
+              "key": "Status|select",
+              "selectValue": "={{ $json.fields[\"Status\"] }}"
+            },
+            {
+              "key": "Summary|rich_text",
+              "textContent": "={{ $json.fields.Summary }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "aac5c1bb-5951-47d9-ba14-02255260a589",
+      "name": "Create Notion Client Page",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "XNWgieRV0ycjiURa",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D0X8A8997",
+          "mode": "list",
+          "cachedResultName": "client-onboarding"
+        },
+        "text": "=\n🎉 NEW CLIENT ONBOARDING\n\n Client Name: {{ $json.property_client_name }}\n\n Company: {{ $json.property_company }}\n\n Service: {{ $json.property_service }}\n\n Budget: PKR {{ $json.property_budget }}\n\n Priority: {{ $json.property_priority }}\n\n Project Summary: {{ $json.property_summary }}\n\n Next Action: {{ $json.property_next_action }}\n\n Status: {{ $json.property_status }}\n\nPlease review this new client and take the necessary action.\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "75cb7677-fdd0-479d-9ca4-80dbfd378850",
+      "name": "Send Slack Notification",
+      "webhookId": "69e0b955-688f-4a2b-bd37-9915a26cef03",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vl7ays27SGvjyK5G",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Client Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Client Details": {
+      "main": [
+        [
+          {
+            "node": "AI Client Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Client Analysis": {
+      "main": [
+        [
+          {
+            "node": "Process Client Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Client Data": {
+      "main": [
+        [
+          {
+            "node": "Save Client to Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Client to Airtable": {
+      "main": [
+        [
+          {
+            "node": "Create Notion Client Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Notion Client Page": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "86fd7fca-737c-4a7b-a012-b4a952fe75dd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27a64e20c2fc62458982ec807d929bf06aa4bd8f72e905c264e9b0fa6b72d247"
+  },
+  "nodeGroups": [],
+  "id": "keN30KkKsWhlv5IA",
+  "tags": []
+}
